@@ -1,0 +1,132 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCMSContentBySlugForLocale, getConfig, getAllContentSlugs } from "@leadcms/sdk";
+
+// Generate static paths for SSG
+export async function getStaticPaths() {
+  const sdkConfig = getConfig();
+  const locale = sdkConfig.defaultLanguage;
+  
+  // Get all content slugs for the locale
+  const allSlugs = getAllContentSlugs(locale);
+  
+  return allSlugs.map((slug: string) => ({
+    params: { slug },
+    props: { slug }
+  }));
+}
+
+const { slug } = Astro.props;
+
+// Get the locale from config
+const sdkConfig = getConfig();
+const locale = sdkConfig.defaultLanguage;
+
+// Fetch content from LeadCMS
+const cmsContent = getCMSContentBySlugForLocale(slug, locale);
+
+if (!cmsContent) {
+  return Astro.redirect('/404');
+}
+---
+
+<BaseLayout title={cmsContent.title} description={cmsContent.description}>
+  <div class="min-h-screen">
+    {cmsContent.type === 'project' ? (
+      // Project template
+      <article className="max-w-6xl mx-auto px-4 md:px-6 py-12 md:py-16">
+        <nav className="border-b border-border/40 backdrop-blur-sm sticky top-0 z-50 bg-background/80 mb-8">
+          <div className="max-w-6xl mx-auto px-4 md:px-6 py-3 md:py-4">
+            <a
+              href="/"
+              className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+              </svg>
+              Back to Portfolio
+            </a>
+          </div>
+        </nav>
+
+        <div className="mb-12">
+          {cmsContent.badge && (
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium mb-4 ${
+              cmsContent.badgeVariant === 'primary' ? 'bg-primary text-primary-foreground' :
+              cmsContent.badgeVariant === 'chart-2' ? 'bg-chart-2 text-chart-2-foreground' :
+              cmsContent.badgeVariant === 'chart-3' ? 'bg-chart-3 text-chart-3-foreground' :
+              'bg-secondary text-secondary-foreground'
+            }`}>
+              {cmsContent.badge}
+            </span>
+          )}
+        </div>
+
+        <div className="prose prose-base sm:prose-lg dark:prose-invert max-w-none">
+          <div set:html={cmsContent.body} />
+        </div>
+
+        {cmsContent.tags && cmsContent.tags.length > 0 && (
+          <div className="mt-12 mb-8">
+            <h2 className="text-xl sm:text-2xl font-semibold mb-4">Technology Stack</h2>
+            <div className="flex flex-wrap gap-2">
+              {cmsContent.tags.map((tech: string) => (
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-sm font-medium bg-secondary text-secondary-foreground">
+                  {tech}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mt-8">
+          {cmsContent.externalLink && (
+            <a href={cmsContent.externalLink} target="_blank" rel="noopener noreferrer">
+              <button className={`px-4 py-2 rounded-md font-medium transition-colors group ${
+                cmsContent.badgeVariant === 'primary' ? 'bg-primary hover:bg-primary/90 text-primary-foreground' :
+                cmsContent.badgeVariant === 'chart-2' ? 'bg-chart-2 hover:bg-chart-2/90 text-chart-2-foreground' :
+                cmsContent.badgeVariant === 'chart-3' ? 'bg-chart-3 hover:bg-chart-3/90 text-chart-3-foreground' :
+                'bg-primary text-primary-foreground hover:bg-primary/90'
+              }`}>
+                {cmsContent.externalLink.includes('leadcms.ai') ? 'Visit LeadCMS.ai' :
+                 cmsContent.externalLink.includes('xltools.net') ? 'Visit XLTools.net' :
+                 cmsContent.externalLink.includes('tagpoint.co.uk') ? 'Visit TagPoint.co.uk' :
+                 'Visit Website'}
+                <svg className="ml-2 w-4 h-4 inline-block group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </button>
+            </a>
+          )}
+          {cmsContent.githubLink && (
+            <a href={cmsContent.githubLink} target="_blank" rel="noopener noreferrer">
+              <button className="px-4 py-2 rounded-md font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground transition-colors group">
+                Explore on GitHub
+                <svg className="ml-2 w-4 h-4 inline-block group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </button>
+            </a>
+          )}
+        </div>
+      </article>
+    ) : (
+      // Default template
+      <article className="prose prose-lg dark:prose-invert max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div set:html={cmsContent.body} />
+      </article>
+    )}
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .prose {
+    --tw-prose-body: var(--foreground);
+    --tw-prose-headings: var(--foreground);
+    --tw-prose-links: var(--primary);
+    --tw-prose-bold: var(--foreground);
+    --tw-prose-code: var(--foreground);
+    --tw-prose-pre-bg: var(--muted);
+    --tw-prose-pre-code: var(--foreground);
+  }
+</style>
