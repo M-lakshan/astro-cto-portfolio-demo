@@ -812,16 +812,13 @@ Regular markdown images also work:
 ### Using Media in Components
 
 ```tsx
-import Image from 'next/image'
-
 export function Logo() {
   return (
-    <Image
+    <a
       src="/media/common/logo.svg"
       alt="Company Logo"
       width={200}
       height={50}
-      // Required for static export
       unoptimized={true}
     />
   )
