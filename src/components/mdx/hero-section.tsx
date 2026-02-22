@@ -1,16 +1,6 @@
 import React from "react"
 import { getTextContent } from "@/lib/mdx-utils"
-
-interface HeroSectionProps {
-  name: string
-  headline: string
-  subheadline: string
-  imageUrl: string
-  imageAlt: string
-  quote: string
-  quoteAuthor: string
-  children: React.ReactNode
-}
+import type { HeroSectionProps } from "@/types/global"
 
 export function HeroSection({
   name,
