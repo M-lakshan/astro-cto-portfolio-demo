@@ -1,8 +1,36 @@
 ---
-import Hero from '../components/Hero.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCMSContentBySlugForLocale, getConfig } from "@leadcms/sdk";
+
+// Get the locale from config
+const sdkConfig = getConfig();
+const locale = sdkConfig.defaultLanguage;
+
+// Fetch not-found content from LeadCMS
+const cmsContent = getCMSContentBySlugForLocale("not-found", locale);
 ---
 
-<BaseLayout title="Not Found" description="404 Error — this page was not found">
-	<Hero title="Page Not Found" tagline="Not found" />
+<BaseLayout title="404 - Not Found" description="Page not found">
+  <div class="min-h-screen flex items-center justify-center">
+    <div class="text-center">
+      {cmsContent ? (
+        <article className="prose prose-lg dark:prose-invert max-w-2xl mx-auto px-4">
+          <div set:html={cmsContent.body} />
+        </article>
+      ) : (
+        <>
+          <h1 className="text-6xl font-bold tracking-tight mb-4">404</h1>
+          <p className="text-xl text-muted-foreground mb-8">
+            Oops! The page you're looking for doesn't exist.
+          </p>
+          <a
+            href="/"
+            className="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-primary-foreground bg-primary hover:bg-primary/90 transition-colors"
+          >
+            Go back home
+          </a>
+        </>
+      )}
+    </div>
+  </div>
 </BaseLayout>
