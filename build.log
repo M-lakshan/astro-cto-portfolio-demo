@@ -1,0 +1,15 @@
+
+> astro-cto-portfolio@1.0.0 build H:\cto.site\LiapinSpace\Astro-build
+> astro build
+
+[31m[1m13:51:06[22m [ERROR] [@astrojs/tailwind][39m An unhandled error occurred while running the [1m"astro:config:setup"[22m hook
+It looks like you're trying to use `tailwindcss` directly as a PostCSS plugin. The PostCSS plugin has moved to a separate package, so to continue using Tailwind CSS with PostCSS you'll need to install `@tailwindcss/postcss` and update your PostCSS configuration.
+  [1mLocation:[22m
+    [4mH:\cto.site\LiapinSpace\Astro-build\node_modules\.pnpm\tailwindcss@4.2.0\node_modules\tailwindcss\dist\chunk-O3SHLFNR.mjs:38:1643[24m
+  [1mStack trace:[22m
+[2m    at so (file:///H:/cto.site/LiapinSpace/Astro-build/node_modules/.pnpm/tailwindcss@4.2.0/node_modules/tailwindcss/dist/chunk-O3SHLFNR.mjs:38:1643)
+    at async astro:config:setup (file:///H:/cto.site/LiapinSpace/Astro-build/node_modules/.pnpm/@astrojs+tailwind@6.0.2_ast_ae9a56e49dff8860f531694a6bc772ab/node_modules/@astrojs/tailwind/dist/index.js:45:17)
+    at async runHookInternal (file:///H:/cto.site/LiapinSpace/Astro-build/node_modules/.pnpm/astro@5.17.3_jiti@2.6.1_lig_c06edbfc92a82d6e45272d06fbc71633/node_modules/astro/dist/integrations/hooks.js:51:5)
+    at async AstroBuilder.setup (file:///H:/cto.site/LiapinSpace/Astro-build/node_modules/.pnpm/astro@5.17.3_jiti@2.6.1_lig_c06edbfc92a82d6e45272d06fbc71633/node_modules/astro/dist/core/build/index.js:71:21)
+    at async build (file:///H:/cto.site/LiapinSpace/Astro-build/node_modules/.pnpm/astro@5.17.3_jiti@2.6.1_lig_c06edbfc92a82d6e45272d06fbc71633/node_modules/astro/dist/core/build/index.js:45:3)[22m
+ ELIFECYCLE  Command failed with exit code 1.
