@@ -1,0 +1,156 @@
+---
+interface Props {
+  apiUrl?: string;
+}
+
+const { apiUrl = import.meta.env.LEADCMS_URL || 'https://leadcms.ai' } = Astro.props;
+---
+
+<form id="contact-form" class="space-y-6">
+  <div id="form-error" class="hidden bg-destructive/10 p-3 rounded-md flex items-start gap-2 text-destructive">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 mt-0.5">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" x2="12" y1="8" y2="12"></line>
+      <line x1="12" x2="12.01" y1="16" y2="16"></line>
+    </svg>
+    <div>
+      <p class="font-medium">Error sending message</p>
+      <p id="error-message" class="text-sm"></p>
+    </div>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6">
+    <div class="space-y-2">
+      <label for="first-name" class="text-sm font-medium">First Name</label>
+      <input 
+        id="first-name" 
+        name="firstName"
+        placeholder="John" 
+        required 
+        class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+      />
+    </div>
+    <div class="space-y-2">
+      <label for="last-name" class="text-sm font-medium">Last Name</label>
+      <input
+        id="last-name"
+        name="lastName"
+        placeholder="Doe"
+        required
+        class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+      />
+    </div>
+  </div>
+
+  <div class="space-y-2">
+    <label for="email" class="text-sm font-medium">Email</label>
+    <input
+      id="email"
+      name="email"
+      type="email"
+      placeholder="john@example.com"
+      required
+      class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+    />
+  </div>
+
+  <div class="space-y-2">
+    <label for="company" class="text-sm font-medium">Company (Optional)</label>
+    <input
+      id="company"
+      name="company"
+      placeholder="Your company name"
+      class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+    />
+  </div>
+
+  <div class="space-y-2">
+    <label for="message" class="text-sm font-medium">Message</label>
+    <textarea
+      id="message"
+      name="message"
+      placeholder="Tell me about your project or inquiry..."
+      rows="6"
+      required
+      class="flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+    ></textarea>
+  </div>
+
+  <button 
+    type="submit" 
+    id="submit-btn"
+    class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-accent text-accent-foreground hover:bg-accent/90 h-11 px-8 w-full"
+  >
+    Send Message
+  </button>
+</form>
+
+<div id="form-success" class="hidden flex flex-col items-center justify-center space-y-3 text-center p-6 border border-primary/50 rounded-lg bg-primary/5">
+  <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-12 w-12 text-green-500">
+    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+  </svg>
+  <h3 class="text-xl font-semibold">Message sent successfully!</h3>
+  <p class="text-muted-foreground">Thank you for contacting me. I'll get back to you soon.</p>
+  <button 
+    id="reset-btn"
+    class="mt-4 inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2"
+  >
+    Send Another Message
+  </button>
+</div>
+
+<script define:vars={{ apiUrl }}>
+  const form = document.getElementById('contact-form');
+  const formError = document.getElementById('form-error');
+  const errorMessage = document.getElementById('error-message');
+  const formSuccess = document.getElementById('form-success');
+  const submitBtn = document.getElementById('submit-btn');
+  const resetBtn = document.getElementById('reset-btn');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending...';
+    formError.classList.add('hidden');
+
+    const formData = new FormData(form);
+    
+    try {
+      const formDataToSubmit = new FormData();
+      formDataToSubmit.append('file', '');
+      formDataToSubmit.append('firstName', formData.get('firstName'));
+      formDataToSubmit.append('lastName', formData.get('lastName'));
+      formDataToSubmit.append('company', formData.get('company'));
+      formDataToSubmit.append('subject', 'Contact Form Submission');
+      formDataToSubmit.append('message', formData.get('message'));
+      formDataToSubmit.append('email', formData.get('email'));
+      formDataToSubmit.append('language', navigator.language || 'en');
+
+      const response = await fetch(`${apiUrl}/api/contact-us`, {
+        method: 'POST',
+        body: formDataToSubmit,
+      });
+
+      if (!response.ok) {
+        throw new Error(`Server responded with ${response.status}`);
+      }
+
+      form.classList.add('hidden');
+      formSuccess.classList.remove('hidden');
+    } catch (error) {
+      formError.classList.remove('hidden');
+      errorMessage.textContent = error.message || 'An unknown error occurred';
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Send Message';
+    }
+  });
+
+  resetBtn.addEventListener('click', () => {
+    form.reset();
+    formSuccess.classList.add('hidden');
+    form.classList.remove('hidden');
+  });
+</script>
