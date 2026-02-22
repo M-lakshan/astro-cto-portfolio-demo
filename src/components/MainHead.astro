@@ -1,21 +1,51 @@
 ---
+import type { SEOProps } from "@/types/global";
+
 import '../styles/global.css';
 
 interface Props {
-	title?: string | undefined;
-	description?: string | undefined;
+  title?: string;
+  description?: string;
+  keywords?: string[];
+  url?: string;
+  image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
 }
 
 const {
-	title = 'Jeanine White: Personal Site',
-	description = 'The personal site of Jeanine White',
-} = Astro.props;
+	title = 'Liapin Space',
+	description = 'Personal portfolio website',
+  keywords,
+  url,
+  image,
+  imageAlt,
+  noindex,
+} = Astro.props as SEOProps;
 ---
 
 <meta charset="UTF-8" />
-<meta name="description" property="og:description" content={description} />
 <meta name="viewport" content="width=device-width" />
 <meta name="generator" content={Astro.generator} />
+<meta name="keywords" content={keywords?.join(", ")} />
+
+<meta property="og:title" content={title} />
+<meta name="description" property="og:description" content={description} />
+<meta property="og:url" content={url} />
+{image && (
+  <>
+    <meta property="og:image" content={image} />
+    <meta property="og:image:alt" content={imageAlt} />
+  </>
+)}
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+{image && <meta name="twitter:image" content={image} />}
+
+{noindex && <meta name="robots" content="noindex,nofollow" />}
+
 <title>{title}</title>
 
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -23,26 +53,28 @@ const {
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link
-	href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,700;1,400&family=Rubik:wght@500;600&display=swap"
+	href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
 	rel="stylesheet"
 />
 <script is:inline>
-	// This code is inlined in the head to make dark mode instant & blocking.
 	const getThemePreference = () => {
 		if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
 			return localStorage.getItem('theme');
 		}
 		return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 	};
+
 	const isDark = getThemePreference() === 'dark';
-	document.documentElement.classList[isDark ? 'add' : 'remove']('theme-dark');
+	
+	document.documentElement.classList[isDark ? 'add' : 'remove']('dark');
 
 	if (typeof localStorage !== 'undefined') {
-		// Watch the document element and persist user preference when it changes.
 		const observer = new MutationObserver(() => {
-			const isDark = document.documentElement.classList.contains('theme-dark');
+			const isDark = document.documentElement.classList.contains('dark');
+			
 			localStorage.setItem('theme', isDark ? 'dark' : 'light');
 		});
+		
 		observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 	}
 </script>
