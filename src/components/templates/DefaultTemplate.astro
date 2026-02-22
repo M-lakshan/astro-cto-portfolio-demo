@@ -1,0 +1,20 @@
+---
+import { getCMSContentBySlugForLocale, getConfig } from "@leadcms/sdk";
+
+interface DefaultTemplateProps {
+  content: any;
+  userUid?: string | null;
+}
+
+/**
+ * Default template for home and other content types
+ * Renders full-width MDX content with proper prose styling
+ */
+const { content, userUid } = Astro.props;
+---
+
+<div class="min-h-screen">
+  <article class="prose prose-lg dark:prose-invert max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <slot />
+  </article>
+</div>

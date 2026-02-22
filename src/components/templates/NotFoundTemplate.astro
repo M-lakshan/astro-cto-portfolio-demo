@@ -1,0 +1,18 @@
+---
+interface NotFoundTemplateProps {
+  content: any;
+  userUid?: string | null;
+}
+
+/**
+ * Template for 404 not-found pages
+ * Uses full-width layout with error styling
+ */
+const { content, userUid } = Astro.props;
+---
+
+<div class="min-h-[70vh] flex items-center justify-center">
+  <article class="prose prose-lg dark:prose-invert max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <slot />
+  </article>
+</div>
