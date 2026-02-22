@@ -1,0 +1,51 @@
+---
+import { loadContentConfigStrict, getConfig } from "@leadcms/sdk";
+import ThemeSwitcher from "./ThemeSwitcher.astro";
+
+interface HeaderProps {
+  userUid?: string | null;
+}
+
+const { userUid = null } = Astro.props;
+
+const sdkConfig = getConfig();
+const locale = sdkConfig.defaultLanguage;
+
+let headerConfig: {
+  logo: { text: string; href: string };
+  navigation: Array<{ label: string; href: string }>;
+};
+
+try {
+  headerConfig = loadContentConfigStrict("header", locale, userUid) as typeof headerConfig;
+} catch (error) {
+  headerConfig = {
+    logo: { text: "CTO Portfolio", href: "/" },
+    navigation: [
+      { label: "Projects", href: "#projects" },
+      { label: "Contact", href: "/contact" },
+    ],
+  };
+}
+---
+
+<nav class="border-b border-border/40 backdrop-blur-sm sticky top-0 z-50 bg-background/80">
+  <div class="max-w-6xl mx-auto px-4 md:px-6 py-3 md:py-4">
+    <div class="flex items-center justify-between">
+      <a href={headerConfig.logo.href} class="text-base md:text-lg font-semibold tracking-tight">
+        {headerConfig.logo.text}
+      </a>
+      <div class="flex items-center gap-4 md:gap-8">
+        {headerConfig.navigation.map((item: { label: string; href: string }) => (
+          <a
+            href={item.href}
+            class="text-xs md:text-sm text-muted-foreground hover:text-foreground transition-colors py-2 px-1 min-h-[44px] flex items-center"
+          >
+            {item.label}
+          </a>
+        ))}
+        <ThemeSwitcher />
+      </div>
+    </div>
+  </div>
+</nav>
