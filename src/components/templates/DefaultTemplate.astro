@@ -1,20 +1,23 @@
 ---
-import { getCMSContentBySlugForLocale, getConfig } from "@leadcms/sdk";
+import { compile } from "@mdx-js/mdx"
+import * as runtime from "react/jsx-runtime"
+import { useMDXComponents } from "@/components/mdx"
 
-interface DefaultTemplateProps {
-  content: any;
-  userUid?: string | null;
-}
+const { content, userUid } = Astro.props
 
-/**
- * Default template for home and other content types
- * Renders full-width MDX content with proper prose styling
- */
-const { content, userUid } = Astro.props;
+const components = useMDXComponents({ userUid })
+
+// Compile at build time
+const compiled = await compile(content.body, {
+  outputFormat: "function-body",
+})
+
+const fn = new Function(String(compiled))
+const { default: MDXContent } = fn(runtime)
 ---
 
 <div class="min-h-screen">
   <article class="prose prose-lg dark:prose-invert max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <slot />
+    <MDXContent components={components} />
   </article>
 </div>
