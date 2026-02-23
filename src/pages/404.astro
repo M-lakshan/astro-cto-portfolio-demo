@@ -1,5 +1,7 @@
+
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import DefaultTemplate from '../components/templates/DefaultTemplate.astro';
 import { getCMSContentBySlugForLocale, getConfig } from "@leadcms/sdk";
 
 // Get the locale from config
@@ -11,13 +13,9 @@ const cmsContent = getCMSContentBySlugForLocale("not-found", locale);
 ---
 
 <BaseLayout title="404 - Not Found" description="Page not found">
-  <div class="min-h-screen flex items-center justify-center">
-    <div class="text-center">
-      {cmsContent ? (
-        <article className="prose prose-lg dark:prose-invert max-w-2xl mx-auto px-4">
-          <div set:html={cmsContent.body} />
-        </article>
-      ) : (
+  {cmsContent ? (
+    <DefaultTemplate content={cmsContent} />
+  ) : (
         <>
           <h1 className="text-6xl font-bold tracking-tight mb-4">404</h1>
           <p className="text-xl text-muted-foreground mb-8">
