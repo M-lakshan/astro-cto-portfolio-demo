@@ -1,0 +1,25 @@
+---
+interface Props {
+  children?: import('astro').AstroNode;
+}
+
+const { children } = Astro.props;
+---
+
+<span class="pill">
+  <slot />
+</span>
+
+<style>
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--foreground);
+    background-color: var(--muted);
+    border-radius: 9999px;
+    border: 1px solid var(--border);
+  }
+</style>
