@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import DefaultTemplate from '../components/templates/DefaultTemplate.astro';
 import { getCMSContentBySlugForLocale, getConfig } from "@leadcms/sdk";
 
 // Get the locale from config
@@ -14,23 +15,19 @@ const hasContent = !!cmsContent;
 ---
 
 <BaseLayout title={cmsContent?.title || "Home"} description={cmsContent?.description || "Welcome to my portfolio"}>
-  <div class="min-h-screen">
-    {hasContent ? (
-      <article className="prose prose-lg dark:prose-invert max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div set:html={cmsContent.body} />
-      </article>
-    ) : (
-      <div className="max-w-6xl mx-auto px-4 md:px-6 py-12 md:py-16">
-        <h1 className="text-4xl sm:text-5xl font-bold tracking-tight mb-6">
-          Welcome to My Portfolio
-        </h1>
-        <p className="text-lg text-muted-foreground">
-          No content found. Please ensure home.mdx exists in .leadcms/content/ 
-          with slug: 'home' or run 'npx leadcms pull' to sync content from LeadCMS.
-        </p>
-      </div>
-    )}
-  </div>
+  {hasContent ? (
+    <DefaultTemplate content={cmsContent} />
+  ) : (
+    <div class="max-w-6xl mx-auto px-4 md:px-6 py-12 md:py-16">
+      <h1 class="text-4xl sm:text-5xl font-bold tracking-tight mb-6">
+        Welcome to My Portfolio
+      </h1>
+      <p class="text-lg text-muted-foreground">
+        No content found. Please ensure home.mdx exists in .leadcms/content/ 
+        with slug: 'home' or run 'npx leadcms pull' to sync content from LeadCMS.
+      </p>
+    </div>
+  )}
 </BaseLayout>
 
 <style is:global>
