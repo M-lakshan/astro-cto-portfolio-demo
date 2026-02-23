@@ -1,9 +1,5 @@
-"use client"
-
 import * as React from "react"
 import { Moon, Sun, Monitor } from "lucide-react"
-import { useTheme } from "next-themes"
-
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -12,56 +8,56 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
-export function ThemeSwitcher() {
-  const { setTheme, theme } = useTheme()
-  const [mounted, setMounted] = React.useState(false)
+export default function ThemeSwitcher() {
+  const [theme, setThemeState] = React.useState<"light" | "dark" | "system">("system")
 
-  // Avoid hydration mismatch
   React.useEffect(() => {
-    setMounted(true)
+    const saved = localStorage.getItem("theme") as any
+    if (saved) {
+      setThemeState(saved)
+      applyTheme(saved)
+    }
   }, [])
 
-  if (!mounted) {
-    return (
-      <Button variant="ghost" size="icon" className="h-9 w-9">
-        <Sun className="h-4 w-4" />
-        <span className="sr-only">Toggle theme</span>
-      </Button>
-    )
+  function applyTheme(newTheme: "light" | "dark" | "system") {
+    const root = document.documentElement
+
+    if (newTheme === "system") {
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches
+      root.classList.toggle("dark", prefersDark)
+    } else {
+      root.classList.toggle("dark", newTheme === "dark")
+    }
+
+    localStorage.setItem("theme", newTheme)
+    setThemeState(newTheme)
   }
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-9 w-9">
-          <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-          <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-          <span className="sr-only">Toggle theme</span>
+        <Button variant="ghost" size="icon" className="h-9 w-9 relative">
+          <Sun className="h-4 w-4 transition-all dark:rotate-90 dark:scale-0" />
+          <Moon className="absolute h-4 w-4 transition-all rotate-90 scale-0 dark:rotate-0 dark:scale-100" />
         </Button>
       </DropdownMenuTrigger>
+
       <DropdownMenuContent align="end">
-        <DropdownMenuItem 
-          onClick={() => setTheme("light")}
-          className="cursor-pointer"
-        >
+        <DropdownMenuItem onClick={() => applyTheme("light")}>
           <Sun className="mr-2 h-4 w-4" />
-          <span>Light</span>
+          Light
           {theme === "light" && <span className="ml-auto text-xs">•</span>}
         </DropdownMenuItem>
-        <DropdownMenuItem 
-          onClick={() => setTheme("dark")}
-          className="cursor-pointer"
-        >
+
+        <DropdownMenuItem onClick={() => applyTheme("dark")}>
           <Moon className="mr-2 h-4 w-4" />
-          <span>Dark</span>
+          Dark
           {theme === "dark" && <span className="ml-auto text-xs">•</span>}
         </DropdownMenuItem>
-        <DropdownMenuItem 
-          onClick={() => setTheme("system")}
-          className="cursor-pointer"
-        >
+
+        <DropdownMenuItem onClick={() => applyTheme("system")}>
           <Monitor className="mr-2 h-4 w-4" />
-          <span>System</span>
+          System
           {theme === "system" && <span className="ml-auto text-xs">•</span>}
         </DropdownMenuItem>
       </DropdownMenuContent>
