@@ -1,5 +1,4 @@
 import React from "react"
-import { getTextContent } from "@/lib/mdx-utils"
 import type { HeroSectionProps } from "@/types/global"
 
 export function HeroSection({

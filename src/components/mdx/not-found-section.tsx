@@ -1,4 +1,5 @@
 import { getTextContent } from "@/lib/mdx-utils"
+import clsx from "clsx"
 
 interface NotFoundSectionProps {
   badge?: string
@@ -24,7 +25,7 @@ export function NotFoundSection({
     <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
       <div className="max-w-2xl mx-auto space-y-6">
         {/* Error Badge */}
-        <div className="inline-flex items-center rounded-full border px-4 py-2 text-sm font-medium bg-muted/50 text-muted-foreground border-border">
+        <div className="inline-flex items-center rounded-full border px-4 py-2 text-md font-medium bg-muted/10 text-muted-foreground border-border">
           {badge}
         </div>
         
@@ -42,7 +43,11 @@ export function NotFoundSection({
         
         {/* Action buttons or additional content */}
         {children && (
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mt-8">
+          <div className={clsx(
+            "flex flex-col sm:flex-row gap-4 justify-center items-center mt-8",
+            "[&>*]:rounded-sm",
+            "[&>*:first-child]:bg-chart-2",
+          )}>
             {children}
           </div>
         )}

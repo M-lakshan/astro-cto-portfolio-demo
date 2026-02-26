@@ -1,12 +1,12 @@
-import { ArrowRight } from "lucide-react"
-import { Database, Code2, Wrench } from "lucide-react"
+import { ArrowRight, Database, Code2, Wrench } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { getAllContentForLocale, getConfig, type CMSContent } from "@leadcms/sdk"
+import { getVariantClasses } from "./project-card";
 
 interface ProjectMetadata extends CMSContent {
   badge?: string
-  badgeVariant?: "primary" | "accent" | "chart-3" | "default" | "secondary" | "destructive" | "outline"
+  badgeVariant?: string
   externalLink?: string
   githubLink?: string
   category?: string
@@ -39,27 +39,6 @@ const getProjectIcon = (project: ProjectMetadata) => {
   return "Code2"
 }
 
-const variantClasses = {
-  primary: {
-    card: "group hover:border-primary/50 transition-all duration-300",
-    iconBg: "bg-primary/10 group-hover:bg-primary/20",
-    iconColor: "text-primary",
-    button: "text-primary hover:bg-primary/10 hover:text-primary",
-  },
-  "chart-2": {
-    card: "group hover:border-chart-2/50 transition-all duration-300",
-    iconBg: "bg-chart-2/10 group-hover:bg-chart-2/20",
-    iconColor: "text-chart-2",
-    button: "text-chart-2 hover:bg-chart-2/10 hover:text-chart-2",
-  },
-  "chart-3": {
-    card: "group hover:border-chart-3/50 transition-all duration-300",
-    iconBg: "bg-chart-3/10 group-hover:bg-chart-3/20",
-    iconColor: "text-chart-3",
-    button: "text-chart-3 hover:bg-chart-3/10 hover:text-chart-3",
-  },
-}
-
 export function DynamicProjectGrid({ title = "Featured Projects", maxProjects = 3, userUid }: DynamicProjectGridProps) {
   const sdkConfig = getConfig()
   const locale = sdkConfig.defaultLanguage
@@ -70,7 +49,7 @@ export function DynamicProjectGrid({ title = "Featured Projects", maxProjects = 
   
   // Sort projects by publishedAt (newest first) and then take the limit
   const projects = allProjects
-    .sort((a, b) => {
+    .toSorted((a, b) => {
       const dateA = a.publishedAt ? new Date(a.publishedAt).getTime() : 0
       const dateB = b.publishedAt ? new Date(b.publishedAt).getTime() : 0
       return dateB - dateA // Newest first
@@ -81,7 +60,7 @@ export function DynamicProjectGrid({ title = "Featured Projects", maxProjects = 
   const displayProjects = projects.map((project: ProjectMetadata) => ({
     ...project,
     icon: getProjectIcon(project),
-    variant: (project.badgeVariant as "primary" | "chart-2" | "chart-3") || "primary"
+    variant: (project.badgeVariant as "primary" | "chart-2" | "chart-4") || "primary"
   }))
 
   return (
@@ -90,9 +69,9 @@ export function DynamicProjectGrid({ title = "Featured Projects", maxProjects = 
         <h2 className="text-2xl md:text-3xl font-bold tracking-tight mb-6 md:mb-8">{title}</h2>
       )}
       <div className="grid md:grid-cols-3 gap-4 md:gap-6">
-        {displayProjects.map((project: ProjectMetadata & { icon: string; variant: "primary" | "chart-2" | "chart-3" }) => {
+        {displayProjects.map((project: ProjectMetadata & { icon: string; variant: string }) => {
           const IconComponent = iconMap[project.icon as keyof typeof iconMap]
-          const classes = variantClasses[project.variant]
+          const classes = getVariantClasses(project.variant);
           
           return (
             <Card key={project.slug} className={`${classes.card} flex flex-col h-full`}>

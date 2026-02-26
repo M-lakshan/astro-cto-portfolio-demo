@@ -1,6 +1,5 @@
 import React from "react"
-import { ArrowRight } from "lucide-react"
-import { Database, Code2, Wrench } from "lucide-react"
+import { ArrowRight, Database, Code2, Wrench } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
@@ -9,7 +8,7 @@ interface ProjectCardProps {
   title: string
   subtitle: string
   href: string
-  variant?: "primary" | "accent" | "chart-3"
+  variant?: string
   children: React.ReactNode
 }
 
@@ -25,25 +24,15 @@ const iconMap = {
   Wrench,
 } as const
 
-const variantClasses = {
-  primary: {
-    card: "group hover:border-primary/50 transition-all duration-300",
-    iconBg: "bg-primary/10 group-hover:bg-primary/20",
-    iconColor: "text-primary",
-    button: "text-primary hover:bg-primary/10 hover:text-primary",
-  },
-  accent: {
-    card: "group hover:border-accent/50 transition-all duration-300",
-    iconBg: "bg-accent/10 group-hover:bg-accent/20",
-    iconColor: "text-accent",
-    button: "text-accent hover:bg-accent/10 hover:text-accent",
-  },
-  "chart-3": {
-    card: "group hover:border-chart-3/50 transition-all duration-300",
-    iconBg: "bg-chart-3/10 group-hover:bg-chart-3/20",
-    iconColor: "text-chart-3",
-    button: "text-chart-3 hover:bg-chart-3/10 hover:text-chart-3",
-  },
+export const getVariantClasses = (variant:string,) => {
+  const color = (variant?.includes("char")) ? `${variant}a` : variant;
+
+  return {
+    card: `group hover:border-${color}/50 transition-all duration-300`,
+    iconBg: `bg-${color}/10 group-hover:bg-${color}/20`,
+    iconColor: `text-${color}`,
+    button: `text-${color} hover:bg-${color}/10 hover:text-${color}`
+  };
 }
 
 export function ProjectCard({
@@ -55,7 +44,7 @@ export function ProjectCard({
   children,
 }: ProjectCardProps) {
   const IconComponent = icon ? iconMap[icon as keyof typeof iconMap] : null
-  const classes = variantClasses[variant]
+  const classes = getVariantClasses(variant);
 
   return (
     <Card className={classes.card}>
