@@ -48,6 +48,11 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --chart-1a: 0.488 0.243 264.376;
+  --chart-2a: 0.696 0.17 162.48;
+  --chart-3a: 0.769 0.188 70.08;
+  --chart-4a: 0.627 0.265 303.9;
+  --chart-5a: 0.645 0.246 16.439;
 }
 
 .dark {
